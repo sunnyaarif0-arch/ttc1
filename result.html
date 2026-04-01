@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>Match Result</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <style>
+    /* Use system-ui font stack for exact match */
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
+        sans-serif;
+    }
+    
+    .match-banner {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+    }
+    
+    .match-info-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .prize-card {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      transition: transform 0.2s;
+    }
+    
+    .prize-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .section-header {
+      background: linear-gradient(135deg, #5c00e6 0%, #7c3aed 100%);
+      color: white;
+      font-weight: 600;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .table-header {
+      background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+      color: white;
+      font-weight: 600;
+    }
+    
+    .winner-row {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-left: 4px solid #f59e0b;
+    }
+    
+    .table-row {
+      border-bottom: 1px solid #e5e7eb;
+      transition: background-color 0.2s;
+    }
+    
+    .table-row:hover {
+      background-color: #f9fafb;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div class="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl mt-4 mb-6 overflow-hidden shadow-lg">
+    <!-- Header -->
+    <header class="flex items-center gap-3 px-5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+      <i class="fas fa-arrow-left text-xl cursor-pointer hover:text-gray-200 transition" onclick="window.history.back()"></i>
+      <span class="font-semibold text-lg">Match Result</span>
+    </header>
+    
+    <!-- Match Banner Image -->
+    <div class="p-4">
+      <div class="w-full h-48 flex items-center justify-center bg-gray-100 rounded-lg text-gray-500 font-medium text-center overflow-hidden">
+        <img id="matchImage" src="" alt="Match Banner" class="match-banner hidden">
+        <span id="imagePlaceholder" class="text-sm">Match Banner - Loading...</span>
+      </div>
+    </div>
+    
+    <!-- Match Information Card -->
+    <div class="px-4 mb-4">
+      <div class="match-info-card text-white">
+        <h2 id="matchTitle" class="text-xl font-bold mb-3 text-center">Loading Match Details...</h2>
+        <div class="text-center mb-4">
+          <div class="inline-block bg-white bg-opacity-20 backdrop-blur-sm rounded-lg px-4 py-2 text-sm font-medium">
+            Organised on <strong id="matchTime" class="text-yellow-200">Loading...</strong>
+          </div>
+        </div>
+        
+        <!-- Prize Information Grid -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="prize-card text-center">
+            <div class="flex items-center justify-center gap-1 mb-1">
+              <i class="fas fa-trophy text-yellow-500 text-lg"></i>
+              <span class="text-xs font-semibold text-gray-600">WINNING PRIZE</span>
+            </div>
+            <div class="flex items-center justify-center gap-1">
+              <i class="fas fa-coins text-yellow-500"></i>
+              <span id="totalPrize" class="font-bold text-gray-900">0</span>
+            </div>
+          </div>
+          
+          <div class="prize-card text-center">
+            <div class="flex items-center justify-center gap-1 mb-1">
+              <i class="fas fa-crosshairs text-red-500 text-lg"></i>
+              <span class="text-xs font-semibold text-gray-600">PER KILL</span>
+            </div>
+            <div class="flex items-center justify-center gap-1">
+              <i class="fas fa-coins text-yellow-500"></i>
+              <span id="perKill" class="font-bold text-gray-900">0</span>
+            </div>
+          </div>
+          
+          <div class="prize-card text-center">
+            <div class="flex items-center justify-center gap-1 mb-1">
+              <i class="fas fa-ticket-alt text-blue-500 text-lg"></i>
+              <span class="text-xs font-semibold text-gray-600">ENTRY FEE</span>
+            </div>
+            <div class="flex items-center justify-center gap-1">
+              <i class="fas fa-coins text-yellow-500"></i>
+              <span id="entryFee" class="font-bold text-gray-900">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Winner Section -->
+    <section class="mx-4 mb-6 rounded-lg overflow-hidden shadow-md">
+      <div class="section-header">
+        <i class="fas fa-crown mr-2"></i>Winner
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead class="table-header">
+            <tr>
+              <th class="py-3 px-4 text-left font-semibold">Rank</th>
+              <th class="py-3 px-4 text-left font-semibold">Player Name</th>
+              <th class="py-3 px-4 text-center font-semibold">Kills</th>
+              <th class="py-3 px-4 text-center font-semibold">Winning</th>
+            </tr>
+          </thead>
+          <tbody id="winnerTableBody" class="bg-white">
+            <tr class="table-row">
+              <td class="py-3 px-4 text-center" colspan="4">
+                <i class="fas fa-spinner fa-spin mr-2"></i>Loading winners...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+    <!-- Match Results Section -->
+    <section class="mx-4 mb-6 rounded-lg overflow-hidden shadow-md">
+      <div class="section-header">
+        <i class="fas fa-list-ol mr-2"></i>Match Result
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead class="table-header">
+            <tr>
+              <th class="py-3 px-4 text-left font-semibold">Rank</th>
+              <th class="py-3 px-4 text-left font-semibold">Player Name</th>
+              <th class="py-3 px-4 text-center font-semibold">Kills</th>
+              <th class="py-3 px-4 text-center font-semibold">Winning</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody" class="bg-white">
+            <tr class="table-row">
+              <td class="py-3 px-4 text-center" colspan="4">
+                <i class="fas fa-spinner fa-spin mr-2"></i>Loading match results...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getDatabase, ref, get, update } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyA8VkFOEIFqOKLLndkuIfqzrTJ9Lkou0_M",
+  authDomain: "botz-esports.firebaseapp.com",
+  databaseURL: "https://botz-esports-default-rtdb.firebaseio.com",
+  projectId: "botz-esports",
+  storageBucket: "botz-esports.firebasestorage.app",
+  messagingSenderId: "973024180027",
+  appId: "1:973024180027:web:80acc40a4d30d7f768291e",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase();
+
+    // Get match data from URL parameters or localStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    const matchTitle = urlParams.get('matchTitle') || localStorage.getItem('selectedMatchTitle');
+    const categoryTitle = localStorage.getItem('categoryTitle');
+
+    async function loadMatchResults() {
+      try {
+        if (!matchTitle || !categoryTitle) {
+          document.getElementById('matchTitle').textContent = 'Match information not found';
+          document.getElementById('resultTableBody').innerHTML = `
+            <tr class="table-row">
+              <td class="py-3 px-4 text-center" colspan="4">
+                <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>No match data available
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        // Load match details
+        const matchesRef = ref(db, `matches/${categoryTitle}`);
+        const matchSnapshot = await get(matchesRef);
+        const matches = matchSnapshot.val();
+
+        let matchData = null;
+        if (matches) {
+          for (const matchKey in matches) {
+            if (matches[matchKey].matchTitle === matchTitle) {
+              matchData = matches[matchKey];
+              break;
+            }
+          }
+        }
+
+        if (matchData) {
+          // Update match details
+          document.getElementById('matchTitle').textContent = matchData.matchTitle || 'Match Title';
+          document.getElementById('matchTime').textContent = matchData.matchTime || 'Unknown Time';
+          document.getElementById('totalPrize').textContent = matchData.totalPrize || '0';
+          document.getElementById('perKill').textContent = matchData.perKill || '0';
+          document.getElementById('entryFee').textContent = matchData.entryFee || '0';
+
+          // Update match image
+          if (matchData.imageUrl) {
+            const matchImage = document.getElementById('matchImage');
+            const imagePlaceholder = document.getElementById('imagePlaceholder');
+            matchImage.src = matchData.imageUrl;
+            matchImage.classList.remove('hidden');
+            imagePlaceholder.style.display = 'none';
+          }
+        }
+
+        // Load joined members data
+        const joinedMembersRef = ref(db, `joinedMembers/${categoryTitle}/${matchTitle}`);
+        const membersSnapshot = await get(joinedMembersRef);
+        const members = membersSnapshot.val();
+
+        const winnerTableBody = document.getElementById('winnerTableBody');
+        const resultTableBody = document.getElementById('resultTableBody');
+
+        if (members) {
+          const memberEntries = Object.entries(members);
+          
+          // Sort members by winning amount (descending) and then by kills (descending)
+          memberEntries.sort((a, b) => {
+            const aWinning = parseInt(a[1].winning || 0);
+            const bWinning = parseInt(b[1].winning || 0);
+            const aKills = parseInt(a[1].kills || 0);
+            const bKills = parseInt(b[1].kills || 0);
+            
+            if (aWinning !== bWinning) {
+              return bWinning - aWinning;
+            }
+            return bKills - aKills;
+          });
+
+          // Generate winner section (top player with highest winning)
+          const winner = memberEntries[0];
+          if (winner && (parseInt(winner[1].winning || 0) > 0)) {
+            winnerTableBody.innerHTML = `
+              <tr class="winner-row">
+                <td class="py-3 px-4 font-bold">
+                  <i class="fas fa-crown text-yellow-500 mr-1"></i>1
+                </td>
+                <td class="py-3 px-4 font-semibold">${winner[1].gameName || winner[1].username || 'Unknown Player'}</td>
+                <td class="py-3 px-4 text-center font-bold">${winner[1].kills || 0}</td>
+                <td class="py-3 px-4 text-center font-bold text-green-600">₹${winner[1].winning || 0}</td>
+              </tr>
+            `;
+          } else {
+            winnerTableBody.innerHTML = `
+              <tr class="table-row">
+                <td class="py-3 px-4 text-center" colspan="4">
+                  <i class="fas fa-info-circle text-blue-500 mr-2"></i>No winner declared yet
+                </td>
+              </tr>
+            `;
+          }
+
+          // Generate match results section (all players)
+          const resultHTML = memberEntries.map(([userId, memberData], index) => {
+            const isWinner = index === 0 && parseInt(memberData.winning || 0) > 0;
+            const rowClass = isWinner ? 'winner-row' : 'table-row';
+            
+            return `
+              <tr class="${rowClass}">
+                <td class="py-3 px-4 font-medium">
+                  ${isWinner ? '<i class="fas fa-crown text-yellow-500 mr-1"></i>' : ''}${index + 1}
+                </td>
+                <td class="py-3 px-4 font-medium">${memberData.gameName || memberData.username || 'Unknown Player'}</td>
+                <td class="py-3 px-4 text-center font-medium">${memberData.kills || 0}</td>
+                <td class="py-3 px-4 text-center font-medium ${parseInt(memberData.winning || 0) > 0 ? 'text-green-600 font-bold' : ''}">
+                  ${parseInt(memberData.winning || 0) > 0 ? '₹' : ''}${memberData.winning || 0}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          resultTableBody.innerHTML = resultHTML;
+          
+          // Update players' winningBalance in database
+          await updatePlayersWinningBalance(members);
+        } else {
+          winnerTableBody.innerHTML = `
+            <tr class="table-row">
+              <td class="py-3 px-4 text-center" colspan="4">
+                <i class="fas fa-users-slash text-gray-400 mr-2"></i>No players joined this match
+              </td>
+            </tr>
+          `;
+          resultTableBody.innerHTML = `
+            <tr class="table-row">
+              <td class="py-3 px-4 text-center" colspan="4">
+                <i class="fas fa-users-slash text-gray-400 mr-2"></i>No players joined this match
+              </td>
+            </tr>
+          `;
+        }
+
+      } catch (error) {
+        console.error('Error loading match results:', error);
+        document.getElementById('resultTableBody').innerHTML = `
+          <tr class="table-row">
+            <td class="py-3 px-4 text-center text-red-600" colspan="4">
+              <i class="fas fa-exclamation-triangle mr-2"></i>Error loading match results
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Function to update player winningBalance in database
+    async function updatePlayersWinningBalance(members) {
+      try {
+        const { update, set } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+        
+        for (const [userId, memberData] of Object.entries(members)) {
+          const winningAmount = parseInt(memberData.winning || 0);
+          
+          if (winningAmount > 0) {
+            // Check if this user has already been credited for this match to avoid duplicate credits
+            const creditCheckRef = ref(db, `creditedMatches/${categoryTitle}/${matchTitle}/${userId}`);
+            const creditCheckSnapshot = await get(creditCheckRef);
+            
+            if (!creditCheckSnapshot.exists()) {
+              // Get current user data
+              const userRef = ref(db, `users/${userId}`);
+              const userSnapshot = await get(userRef);
+              
+              if (userSnapshot.exists()) {
+                const userData = userSnapshot.val();
+                const currentWinningBalance = parseFloat(userData.winningBalance || 0);
+                const addBalance = parseFloat(userData.addBalance || 0);
+                
+                // Add winning amount to winningBalance
+                const newWinningBalance = currentWinningBalance + winningAmount;
+                const newTotalBalance = newWinningBalance + addBalance;
+                
+                // Update user's balance in database
+                await update(userRef, {
+                  winningBalance: newWinningBalance,
+                  totalBalance: newTotalBalance
+                });
+                
+                // Mark this user as credited for this match to prevent duplicate credits
+                await set(creditCheckRef, {
+                  credited: true,
+                  amount: winningAmount,
+                  timestamp: Date.now()
+                });
+                
+                console.log(`Updated ${userId} winningBalance: +₹${winningAmount}`);
+              }
+            } else {
+              console.log(`User ${userId} already credited for match ${matchTitle}`);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error updating players winning balance:', error);
+      }
+    }
+
+    // Load results when page loads
+    document.addEventListener('DOMContentLoaded', loadMatchResults);
+  </script>
+</body>
+</html>
